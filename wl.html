@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WL</title>
+</head>
+<body>
+	<script>
+		let wakeLock = null;
+		function log(text) {
+			document.body.insertAdjacentHTML(
+				'beforeend',
+				(new Date).toLocaleTimeString() + ' - ' + text + '<br>'
+			)
+		}
+		async function preventSleep() {
+		  try {
+		    wakeLock = await navigator.wakeLock.request('screen');
+		    log('активирован');
+		    document.addEventListener('visibilitychange', async () => {
+		      if (wakeLock !== null && document.visibilityState === 'visible') {
+		        wakeLock = await navigator.wakeLock.request('screen');
+		    	log('восстановлен');
+		      }
+		    });
+		  } catch (err) {
+		    console.error(`${err.name}: ${err.message}`);
+		    log(`${err.name}: ${err.message}`);
+		  }
+		}
+		window.addEventListener('load', preventSleep);
+
+    </script>
+</body>
+</html>
